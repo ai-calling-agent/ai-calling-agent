@@ -1,0 +1,45 @@
+name: Bug report
+description: Report a reproducible, non-sensitive problem.
+labels: ["bug"]
+body:
+  - type: markdown
+    attributes:
+      value: |
+        This form is public. Use synthetic examples only. Do not include contact details, credentials, audio or raw logs.
+        [Report vulnerabilities privately](https://github.com/ai-calling-agent/ai-calling-agent/security/advisories/new).
+  - type: textarea
+    id: bug-1
+    attributes:
+      label: "Affected mode and version"
+    validations:
+      required: true
+  - type: textarea
+    id: bug-2
+    attributes:
+      label: "Impact"
+    validations:
+      required: true
+  - type: textarea
+    id: bug-3
+    attributes:
+      label: "Steps using synthetic data"
+    validations:
+      required: true
+  - type: textarea
+    id: bug-4
+    attributes:
+      label: "Expected behavior"
+    validations:
+      required: true
+  - type: textarea
+    id: bug-5
+    attributes:
+      label: "Observed behavior"
+    validations:
+      required: true
+  - type: textarea
+    id: bug-6
+    attributes:
+      label: "How to verify a fix"
+    validations:
+      required: false
