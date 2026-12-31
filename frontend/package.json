@@ -1,0 +1,9 @@
+{
+  "name": "ai-calling-agent-ui",
+  "private": true,
+  "type": "module",
+  "scripts": {
+    "lint": "node --check src/main.js && node --check build.js",
+    "build": "node build.js"
+  }
+}
