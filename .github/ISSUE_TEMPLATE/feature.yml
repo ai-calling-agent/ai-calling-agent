@@ -1,0 +1,45 @@
+name: Feature proposal
+description: Propose one reviewable change to the prototype.
+labels: ["enhancement"]
+body:
+  - type: markdown
+    attributes:
+      value: |
+        This form is public. Use synthetic examples only. Do not include contact details, credentials, audio or raw logs.
+        [Report vulnerabilities privately](https://github.com/ai-calling-agent/ai-calling-agent/security/advisories/new).
+  - type: textarea
+    id: feature-1
+    attributes:
+      label: "Who needs this and why?"
+    validations:
+      required: true
+  - type: textarea
+    id: feature-2
+    attributes:
+      label: "Proposed behavior and mode"
+    validations:
+      required: true
+  - type: textarea
+    id: feature-3
+    attributes:
+      label: "Scope and exclusions"
+    validations:
+      required: true
+  - type: textarea
+    id: feature-4
+    attributes:
+      label: "Acceptance examples"
+    validations:
+      required: true
+  - type: textarea
+    id: feature-5
+    attributes:
+      label: "Data, safety and cost considerations"
+    validations:
+      required: true
+  - type: textarea
+    id: feature-6
+    attributes:
+      label: "Blockers or open decisions"
+    validations:
+      required: false
