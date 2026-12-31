@@ -1,0 +1,12 @@
+services:
+  api:
+    image: ${AGENT_IMAGE:?Set AGENT_IMAGE to an immutable image tag}
+    env_file: .env.staging
+    ports:
+      - "127.0.0.1:8000:8000"
+    restart: unless-stopped
+  worker:
+    image: ${AGENT_IMAGE:?Set AGENT_IMAGE to an immutable image tag}
+    env_file: .env.staging
+    command: celery -A app.worker:celery worker --loglevel=INFO
+    restart: unless-stopped
