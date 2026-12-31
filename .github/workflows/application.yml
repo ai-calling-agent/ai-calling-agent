@@ -4,10 +4,14 @@ on:
     branches: [main]
   push:
     branches: [main]
+concurrency:
+  group: application-${{ github.event.pull_request.number || github.ref }}
+  cancel-in-progress: true
 permissions:
   contents: read
 jobs:
   backend:
+    timeout-minutes: 20
     runs-on: ubuntu-latest
     services:
       postgres:
@@ -47,6 +51,7 @@ jobs:
       - run: alembic check
       - run: pytest
   frontend:
+    timeout-minutes: 20
     runs-on: ubuntu-latest
     defaults:
       run:
@@ -61,6 +66,7 @@ jobs:
       - run: npm run lint
       - run: npm run build
   docker:
+    timeout-minutes: 20
     runs-on: ubuntu-latest
     steps:
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1
