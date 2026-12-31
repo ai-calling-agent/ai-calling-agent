@@ -11,25 +11,7 @@ permissions:
   contents: read
 jobs:
   backend:
-    timeout-minutes: 20
     runs-on: ubuntu-latest
-    services:
-      postgres:
-        image: postgres:16
-        env:
-          POSTGRES_USER: agent
-          POSTGRES_PASSWORD: localonly
-          POSTGRES_DB: agent
-        ports: ["5432:5432"]
-        options: >-
-          --health-cmd "pg_isready -U agent"
-          --health-interval 5s --health-timeout 5s --health-retries 10
-      redis:
-        image: redis:7
-        ports: ["6379:6379"]
-        options: >-
-          --health-cmd "redis-cli ping"
-          --health-interval 5s --health-timeout 5s --health-retries 10
     env:
       DATABASE_URL: postgresql+psycopg://agent:localonly@localhost:5432/agent
       REDIS_URL: redis://localhost:6379/0
@@ -44,6 +26,15 @@ jobs:
       - uses: actions/setup-python@v5
         with:
           python-version: '3.12'
+      - name: Start integration services
+        run: |
+          docker run -d --name postgres -p 5432:5432 -e POSTGRES_USER=agent -e POSTGRES_PASSWORD=localonly -e POSTGRES_DB=agent postgres:16
+          docker run -d --name redis -p 6379:6379 redis:7
+          for i in {1..30}; do
+            if docker exec postgres pg_isready -U agent && docker exec redis redis-cli ping; then exit 0; fi
+            sleep 2
+          done
+          exit 1
       - run: pip install -r requirements.txt
       - run: ruff check .
       - run: mypy app
@@ -51,7 +42,6 @@ jobs:
       - run: alembic check
       - run: pytest
   frontend:
-    timeout-minutes: 20
     runs-on: ubuntu-latest
     defaults:
       run:
@@ -66,7 +56,6 @@ jobs:
       - run: npm run lint
       - run: npm run build
   docker:
-    timeout-minutes: 20
     runs-on: ubuntu-latest
     steps:
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1
