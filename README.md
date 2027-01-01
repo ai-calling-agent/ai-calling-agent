@@ -20,5 +20,6 @@ A mock voice response can test the UI. Only a witnessed two-way conversation can
 2. Follow the [contributor guide](CONTRIBUTING.md) to check out the repository and verify a change.
 3. Read the [security policy](SECURITY.md) before working with logs, fixtures or credentials. Use synthetic data only.
 4. Follow the [code of conduct](CODE_OF_CONDUCT.md). Contributors using coding assistants should also read [AGENTS.md](AGENTS.md).
+5. See the [environment settings](docs/environment-settings.md) for local development, CI, and staging.
 
 The [checks workflow](.github/workflows/checks.yml) validates repository hygiene and scans for secrets. Green checks do not establish application readiness or authorize a deployment.

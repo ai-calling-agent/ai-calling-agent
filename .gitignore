@@ -7,6 +7,7 @@ __pycache__/
 .env
 .env.*
 !.env.example
+!.env.staging.example
 frontend/dist/
 node_modules/
 backend/static/
