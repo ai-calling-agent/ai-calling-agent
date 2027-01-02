@@ -2,7 +2,7 @@
 
 A single-business prototype for two questions. Can an operator test an AI agent by speaking into a browser? Can the same agent version be used to rehearse a campaign without calling anyone?
 
-**Current status** — Repository setup. The repository has ownership rules and two automated checks. There is no runnable application, database, voice service, deployment or live dialing route yet.
+**Current status** — The local Docker stack runs FastAPI, a static status page, PostgreSQL, Redis, and a Celery worker. Follow the [local development guide](docs/development.md) to start and verify it. The demo features below are planned.
 
 ## Planned demonstration
 
