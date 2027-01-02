@@ -1,6 +1,6 @@
 # 0004 — Admin permissions and team boundaries
 
-**Draft for engineering review, 2027-01-02.** [Decision history and product requirements](https://github.com/ai-calling-agent/ai-calling-agent/issues/29). Arham Nasir Khan will review the engineering decision. This document defines tests for #6. It grants no access.
+**Accepted on 2027-01-02.** [Decision history and product requirements](https://github.com/ai-calling-agent/ai-calling-agent/issues/29). Arham Nasir Khan approved separate creation and permission editing grants in planning chat. This document defines tests for #6. It grants no access.
 
 ## Decision context
 
@@ -13,8 +13,8 @@ Super Admin access is global. Admin access requires an active account, a current
 | Action | Super Admin | Admin |
 | --- | --- | --- |
 | Create or promote a Super Admin | Allow an existing Super Admin | Always deny |
-| Create a team Admin | Allow | Require account creation and own team |
-| Change another Admin’s permissions | Allow | Require delegated authority, same team and a subset of current grants |
+| Create a team Admin | Allow | Require accounts.create and own team |
+| Change another Admin’s permissions | Allow | Require permissions.edit, same team and a subset of current grants |
 | Escalate own rights or change team | Use separately authorized account management | Always deny |
 | Delete an Admin | Allow with history preservation | Require deletion grant and own team. Deny any Super Admin target |
 | View leads, import or edit leads | Allow | Check each action separately |
@@ -44,7 +44,9 @@ On permanent account deletion, immediately deny login and active sessions, remov
 5. Revoke a grant while a session is active. The next direct API action and attempt to delegate that grant must fail without another login.
 6. Delete a fictional Admin. Reject their old session and login. Verify campaign history and minimal attribution survive.
 7. Test both reset paths, expired and reused links, enrolled and unenrolled MFA, and failed recovery. Confirm audit records contain no credentials.
+8. Give one Admin only accounts.create and another only permissions.edit. Verify the first can create a teammate with a permitted initial subset but cannot change an existing account, including one they created. Verify the second can change authorized grants but cannot create accounts. Repeat with both grants and neither. Reject an attempted update through duplicate creation. Verify denied writes preserve all existing grants.
+9. Revoke permissions.edit in an active session. Deny subsequent edits while still allowing creation if accounts.create remains granted. Test the reverse independently.
 
-## Open engineering question
+## Independent delegation
 
-Should account creation also permit later edits to an existing teammate’s grants? A separate permission for subsequent edits limits the effect of a compromised creator account. Keep subsequent edits denied until this is resolved. The subset and team restrictions apply in either case.
+Super Admin grants and revokes accounts.create and permissions.edit independently. A combined grant would let an account creator change existing access indefinitely. Creation can set an initial subset of the creator’s current grants only on a new same-team Admin. A duplicate request must never update an existing user. Editing another same-team Admin requires permissions.edit even if the actor created that account. Reject self-edits, changes to Super Admins, cross-team actions and changes outside the actor’s current authority. Preserve unrelated grants. Audit both operations and denials separately.
