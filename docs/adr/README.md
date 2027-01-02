@@ -9,3 +9,5 @@ A proposal guides discussion. It becomes accepted only after the responsible hum
 | [0003 — Voice and phone boundaries](0003-voice.md) | Proposed | Confirm provider access and approval gates. |
 
 For new records include context, alternatives, recommendation, consequences, a validation test and who can accept it. Use the next unused number.
+
+[0004 — Admin permissions and team boundaries](0004-admin-permissions.md) is a draft awaiting engineering review.
