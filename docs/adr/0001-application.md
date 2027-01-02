@@ -1,17 +1,26 @@
 # 0001 — Application structure
 
-**Proposed.** The engineering lead and product owner should decide before application scaffolding.
+**Decision recorded, engineering review pending.** Recorded 2026-12-31. The product owner selected React for the frontend and Python FastAPI for the backend in [#28](https://github.com/ai-calling-agent/ai-calling-agent/issues/28). Engineering review and validation remain open.
 
 ## Context
 
-One business needs authenticated screens for agent configuration, manual voice, imports, campaign controls and reports. The team needs repeatable setup without separate release processes for every screen.
+One business needs authenticated screens for agent configuration, manual voice, imports, campaign controls and reports. Contributors need to work on the frontend and backend in parallel while sharing a versioned API contract.
 
-## Proposal
+## Decision
 
-Keep one repository. Evaluate a Django application with server-rendered pages, focused JavaScript for WebRTC and progress updates, PostgreSQL, and a worker process sharing the domain layer. Use separate permissions for schema migration and runtime operations.
+Use one repository with a React frontend and a FastAPI backend. The frontend owns accessible screens, client state and browser interactions. The backend owns authentication, current permissions, team isolation, validation and durable business operations. Publish the OpenAPI contract for joint review.
 
-The alternative is React with a FastAPI service. This may fit an experienced frontend team or an independently consumed API. It introduces an extra build chain and requires deliberate coordination of authentication and API contracts.
+Database hosting, authentication provider, background queue and deployment choices are tracked separately. Keep manual voice, simulation and live telephony separate. Live calling remains disabled.
 
-## Tradeoff and test
+## Alternatives and consequences
 
-A shared codebase simplifies deployment but couples releases. Before choosing, demonstrate a clean local start, an authenticated page, a denied settings update, and a background task that survives a restart. Record team experience and maintenance cost. No framework or hosting service is committed by this proposal.
+Django with server-rendered pages and focused JavaScript would reduce the number of build pipelines. React and FastAPI allow parallel UI and API ownership, at the cost of maintaining two build chains and coordinating schemas, authentication and error handling.
+
+## Validation
+
+- Start the application from a clean checkout using the documented local setup.
+- Verify an authenticated page can load data through the documented API contract.
+- Verify an unauthorized settings update is denied on the server.
+- Restart a worker during a synthetic background task and verify durable recovery without duplicate execution.
+
+Record evidence and remaining failures in the implementation tickets. Review frontend, backend and shared contract ownership with the engineering lead before accepting this ADR. No provider access or live calls are required for these checks.
