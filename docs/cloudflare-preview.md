@@ -4,7 +4,7 @@
 
 ## Delivery
 
-Use GitHub Actions and Cloudflare Pages Direct Upload, using the official Wrangler action. GitHub builds the frontend and uploads the resulting static files. No Cloudflare GitHub app installation is needed. Run deployment only after the required checks pass. Keep automatic private PR previews in #68 and production releases under separate approval.
+Use GitHub Actions and Cloudflare Pages Direct Upload, using the Wrangler CLI pinned to 4.162.0 because this repository restricts third-party actions. GitHub builds the frontend and uploads the resulting static files. No Cloudflare GitHub app installation is needed. Run deployment only after the required checks pass. Keep automatic private PR previews in #68 and production releases under separate approval.
 
 | Setting | Value |
 | --- | --- |
