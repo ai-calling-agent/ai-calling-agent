@@ -68,3 +68,55 @@ jobs:
         env:
           AGENT_IMAGE: ghcr.io/example-org/example-repo:0000000000000000000000000000000000000000
         run: docker compose --env-file .env.staging.example -f compose.staging.yml config --quiet
+
+  deploy-preview:
+    needs: [frontend, backend, docker]
+    if: >-
+      github.event_name == 'pull_request' &&
+      github.event.pull_request.head.repo.full_name == github.repository &&
+      github.head_ref == 'docs/67-cloudflare-preview' &&
+      github.event.pull_request.user.login == 'arhamnasirkhan'
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    environment:
+      name: preview
+      url: ${{ steps.deploy.outputs.deployment-url }}
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1
+        with:
+          persist-credentials: false
+      - uses: actions/setup-node@49933ea5288caeca8642d1e84afbd3f7d6820020
+        with:
+          node-version: '22'
+      - name: Build synthetic preview
+        working-directory: frontend
+        run: npm ci && npm run build
+        env:
+          VITE_SYNTHETIC_PREVIEW: 'true'
+      - name: Create Pages project only if absent
+        env:
+          TOKEN: ${{ secrets.CLOUDFLARE_API_TOKEN }}
+          ACCOUNT: ${{ secrets.CLOUDFLARE_ACCOUNT_ID }}
+        run: |
+          set -eu
+          test -n "$TOKEN" && test -n "$ACCOUNT" || exit 1
+          projects="https://api.cloudflare.com/client/v4/accounts/$ACCOUNT/pages/projects"
+          status=$(curl -sS -o project.json -w '%{http_code}' -H "Authorization: Bearer $TOKEN" "$projects/ai-calling-agent")
+          if [ "$status" = 404 ]; then
+            curl -fsS -H "Authorization: Bearer $TOKEN" -H 'Content-Type: application/json' \
+              -d '{"name":"ai-calling-agent","production_branch":"main"}' "$projects" -o project.json
+          elif [ "$status" != 200 ]; then
+            exit 1
+          fi
+          jq -e '.success and .result.production_branch == "main" and (.result.source == null)' project.json >/dev/null
+      - name: Upload preview only
+        id: deploy
+        env:
+          CLOUDFLARE_API_TOKEN: ${{ secrets.CLOUDFLARE_API_TOKEN }}
+          CLOUDFLARE_ACCOUNT_ID: ${{ secrets.CLOUDFLARE_ACCOUNT_ID }}
+        run: |
+          set -eo pipefail
+          npx --yes wrangler@4.162.0 pages deploy frontend/dist --project-name=ai-calling-agent --branch=preview-67 --commit-dirty=true 2>&1 | tee deploy.log
+          url=$(grep -Eo 'https://[a-z0-9-]+\.ai-calling-agent[a-z0-9-]*\.pages\.dev' deploy.log | head -1)
+          test -n "$url"
+          echo "deployment-url=$url" >> "$GITHUB_OUTPUT"

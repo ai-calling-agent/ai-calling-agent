@@ -2,10 +2,13 @@ import { useEffect, useState } from 'react';
 import { createRoot } from 'react-dom/client';
 import './index.css';
 
+const preview = import.meta.env.VITE_SYNTHETIC_PREVIEW === 'true';
+
 function App() {
   const [status, setStatus] = useState('Checking API health');
 
   useEffect(() => {
+    if (preview) return;
     const controller = new AbortController();
     const baseUrl = import.meta.env.VITE_API_BASE_URL || '';
     fetch(`${baseUrl.replace(/\/$/, '')}/health`, { signal: controller.signal })
@@ -23,7 +26,7 @@ function App() {
     <main>
       <h1>AI Calling Agent</h1>
       {window.location.pathname === '/test-route' && <p>Frontend route check</p>}
-      <p role="status">{status}</p>
+      <p role="status">{preview ? 'Synthetic preview · API disconnected' : status}</p>
     </main>
   );
 }
