@@ -1,0 +1,34 @@
+# Local-only alternative to compose.yml. Start the Supabase CLI stack first.
+services:
+  api:
+    build: .
+    ports:
+      - "127.0.0.1:8001:8000"
+    environment:
+      DATABASE_URL: postgresql+psycopg://postgres:postgres@supabase_db_ai-calling-agent-local-auth:5432/postgres
+      REDIS_URL: redis://redis:6379/0
+    depends_on:
+      redis:
+        condition: service_healthy
+    networks:
+      - default
+      - supabase
+  worker:
+    build: .
+    command: celery -A app.worker:celery worker --loglevel=INFO
+    environment:
+      REDIS_URL: redis://redis:6379/0
+    depends_on:
+      redis:
+        condition: service_healthy
+  redis:
+    image: redis:7
+    healthcheck:
+      test: ["CMD", "redis-cli", "ping"]
+      interval: 5s
+      retries: 10
+
+networks:
+  supabase:
+    external: true
+    name: ai-calling-agent-local-auth-private

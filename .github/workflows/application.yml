@@ -37,6 +37,8 @@ jobs:
           exit 1
       - run: pip install -r requirements.txt
       - run: ruff check .
+      - run: ruff check ../scripts/check_local_auth.py
+      - run: python -m py_compile ../scripts/check_local_auth.py
       - run: mypy app
       - run: alembic upgrade head
       - run: alembic check
@@ -63,6 +65,7 @@ jobs:
           persist-credentials: false
       - run: docker build -t ai-calling-agent:ci .
       - run: docker compose config --quiet
+      - run: docker compose -f compose.supabase.yml config --quiet
       - name: Validate staging configuration with placeholders
         env:
           AGENT_IMAGE: ghcr.io/example-org/example-repo:0000000000000000000000000000000000000000
