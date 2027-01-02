@@ -63,3 +63,7 @@ jobs:
           persist-credentials: false
       - run: docker build -t ai-calling-agent:ci .
       - run: docker compose config --quiet
+      - name: Validate staging configuration with placeholders
+        env:
+          AGENT_IMAGE: ghcr.io/example-org/example-repo:0000000000000000000000000000000000000000
+        run: docker compose --env-file .env.staging.example -f compose.staging.yml config --quiet

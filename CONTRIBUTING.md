@@ -41,7 +41,7 @@ Before requesting review, run these checks from the repository root in Bash. Ins
   test -s README.md
   grep -Eq '^\*[[:space:]]+@' .github/CODEOWNERS
   git diff --check "$(git hash-object -w -t tree /dev/null)" HEAD
-  if git ls-files | grep -Eq '(^|/)\.env($|\.(local|production|development|test)$)'; then
+  if git ls-files | grep -Eq '(^|/)\.env($|\.(local|production|development|test|staging)$)'; then
     echo "Remove tracked environment files."
     exit 1
   fi
