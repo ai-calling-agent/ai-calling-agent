@@ -39,7 +39,7 @@ docker compose exec -T -e INTEGRATION_TESTS=1 api pytest -q -p no:cacheprovider
 ```
 
 In Windows PowerShell, use `curl.exe` for the health command. Expect
-`{"status":"ok"}`, migration `0001 (head)`, Redis `PONG`, and a Celery `pong`
+`{"status":"ok"}`, migration `589fd11c4a7c (head)`, Redis `PONG`, and a Celery `pong`
 from one worker. `/health` checks the API process. The integration test
 checks the database schema and Redis. The Celery ping checks that a worker
 can respond through the broker.
@@ -88,6 +88,22 @@ database.
 For local checks, use Python 3.12 in a virtual environment, install
 backend/requirements.txt, then run `ruff check .`, `mypy app` and `pytest`
 from backend. Run `npm run lint` and `npm run build` from frontend using Node 22.
+Run `npm ci` in `frontend` first to install the locked dependencies. `npm run dev`
+starts Vite with local `/health` and `/api` requests proxied to FastAPI on port
+8000. The production build writes to `frontend/dist` and the Docker image serves
+it through FastAPI. `VITE_API_BASE_URL` optionally specifies a public API origin
+at build time; leaving it unset uses the browser's current origin. Vite embeds
+this value in browser assets, so it must never contain a secret. A separate API
+origin needs its own approved CORS configuration.
+For a Docker image, pass a public value with
+`docker build --build-arg VITE_API_BASE_URL=https://api.example.invalid -t ai-calling-agent:local .`.
+Replace the example origin with the approved API origin when needed.
+
+To check direct navigation, open `/test-route` on the local app after building.
+The route displays a frontend route check while `/health`, `/docs`, and `/api`
+remain reserved for backend routes. Register future FastAPI routes before the
+frontend mount in `app/main.py` so the mount does not intercept them. Google
+Stitch designs will guide the subsequent UI work.
 
 For integration tests, set DATABASE_URL and REDIS_URL to disposable services,
 run `alembic upgrade head`, then set INTEGRATION_TESTS=1 and run pytest.
