@@ -1,6 +1,6 @@
 # 0003 — Separate browser voice from telephone dispatch
 
-**Proposed for engineering review.** [Issue #33](https://github.com/ai-calling-agent/ai-calling-agent/issues/33) limits current tests to browser conversations and offline simulations. No phone calls are authorized.
+**Accepted on 2027-01-02.** Arham Nasir Khan approved separate adapters for browser voice, offline simulation and future carrier dispatch. [Issue #33](https://github.com/ai-calling-agent/ai-calling-agent/issues/33) limits current tests to browser conversations and offline simulations. No phone calls are authorized.
 
 ## Boundaries
 
