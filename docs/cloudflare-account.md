@@ -6,6 +6,12 @@
 
 On 2027-01-02 the repository had no GitHub deployment records or repository Actions secrets named with CLOUDFLARE or a CF_ prefix. The reviewed main branch documentation and workflows did not identify a Pages project. These checks cannot rule out a dashboard project, external CI or organization-level configuration. Dashboard verification requires a signed-in owner.
 
+## Owner verification
+
+On 2027-01-02 the owner signed in to the team Cloudflare account and confirmed responsibility for account ownership and release approval. The Workers & Pages dashboard displayed no projects. The owner approved the Free plan after reviewing the published Pages limits. No paid services, repository integration, access grants or deployments were authorized by this approval.
+
+The owner can view the dashboard. Project-level maintainer access remains unverified because no project exists yet. Before the first preview, record the backup recovery contact privately and verify the release maintainer using their individual login. Limit any GitHub integration to this repository and request owner approval before granting access.
+
 ## Owner checklist
 
 1. Sign in with an individual account. Select the company account and check Workers & Pages for an existing project by repository and project name. If found, verify its linked repository and production branch. If absent, confirm ownership and obtain approval before creating anything.
@@ -16,4 +22,4 @@ On 2027-01-02 the repository had no GitHub deployment records or repository Acti
 
 ## Handoff
 
-Pending owner confirmation of account and project existence, plan suitability, recovery coverage, release responsibility and maintainer access. Record any signup or billing decision before proceeding. No signup, access grant, repository connection or deployment was performed in this check.
+Account existence, empty project list, Free plan suitability and release approver confirmed. Recovery backup and project-level maintainer access remain follow-up checks before the first preview. No access grant, repository connection or deployment was performed in this check.
