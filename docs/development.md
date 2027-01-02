@@ -1,5 +1,9 @@
 # Local development
 
+For the alternative local Supabase authentication and test-email workflow,
+see [local authentication](local-auth.md). It uses a separate database from
+the standard Compose workflow below.
+
 ## Prerequisites
 
 - Windows: install Git and Docker Desktop, start Docker Desktop in Linux
