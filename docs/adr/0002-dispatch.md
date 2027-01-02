@@ -1,12 +1,12 @@
 # 0002 — Durable campaign execution
 
-**Proposed.** The engineering lead and reviewer responsible for dispatch safety should decide before queue implementation.
+**Accepted on 2027-01-02.** Arham Nasir Khan approved Redis as the broker and Celery for background jobs and scheduling. PostgreSQL owns durable job state. Live dispatch requires a separate safety review.
 
 ## Context
 
 Operators may double-submit launches. Workers may crash after sending a request and before recording the response. Blind retries could contact someone twice.
 
-## Proposal
+## Decision
 
 Use PostgreSQL as the source of truth. Store one job per campaign and normalized lead, with separately numbered attempts. Claim due jobs in short transactions and release locks before network calls. Use expiring leases, a generation check for stale workers and a stable provider idempotency key for each attempt.
 
@@ -14,7 +14,7 @@ Recheck eligibility, suppression, pause state, calling window, rate and cost lim
 
 ## Worker and broker choice
 
-[Issue #31](https://github.com/ai-calling-agent/ai-calling-agent/issues/31) proposes using the [existing Celery worker](../../backend/app/worker.py) with Redis as the broker. Send job identifiers only. PostgreSQL retains job state, attempt history, retry deadlines and suppression rules. A scheduled task scans committed due rows and republishes missing work after a broker outage. Duplicate messages are safe only when the worker claims the current generation atomically and skips finished, stale or already claimed jobs.
+[Issue #31](https://github.com/ai-calling-agent/ai-calling-agent/issues/31) records the choice to use the [existing Celery worker](../../backend/app/worker.py) with Redis as the broker. Send job identifiers only. PostgreSQL retains job state, attempt history, retry deadlines and suppression rules. A scheduled task scans committed due rows and republishes missing work after a broker outage. Duplicate messages are safe only when the worker claims the current generation atomically and skips finished, stale or already claimed jobs.
 
 Before an external request, persist the attempt and mark it as sending. On restart, treat an interrupted send as uncertain. Reconcile it against the provider before another attempt. If no authoritative result exists, hold for review. A lease expiry alone cannot authorize a second send.
 
